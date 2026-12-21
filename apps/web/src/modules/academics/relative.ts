@@ -1,5 +1,4 @@
-export const clockTime = (d: Date) =>
-  d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+export { lagosClockTime as clockTime } from "./lagos-time.mjs";
 
 export function relative(at: Date, now: Date) {
   const mins = Math.round((at.getTime() - now.getTime()) / 60000);

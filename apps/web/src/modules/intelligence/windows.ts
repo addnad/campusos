@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { EnrolmentStatus } from "@/generated/prisma/client";
+import { atLagosTime, lagosEndOfDay, lagosWeekday } from "@/modules/academics/lagos-time.mjs";
 
 /// Under 45 minutes is walking time, not study time. Over three hours is
 /// not a gap between classes, it is the rest of the day.
@@ -18,14 +19,6 @@ export type FreeWindow = {
   colour: string | null;
 };
 
-const at = (day: Date, minutes: number) => {
-  const d = new Date(day);
-  d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
-  return d;
-};
-
-const isoDay = (d: Date) => (d.getDay() === 0 ? 7 : d.getDay());
-
 /// Gaps between today's classes, with something that would fit in them.
 /// A window on its own is a fact; a window plus what is due is a plan.
 export async function windowsFor(profileId: string, now = new Date()) {
@@ -36,7 +29,7 @@ export async function windowsFor(profileId: string, now = new Date()) {
       course: {
         select: {
           displayCode: true,
-          sessions: { where: { profileId, weekday: isoDay(now) }, select: { startsAt: true, endsAt: true } },
+          sessions: { where: { profileId, weekday: lagosWeekday(now) }, select: { startsAt: true, endsAt: true } },
         },
       },
     },
@@ -58,12 +51,12 @@ export async function windowsFor(profileId: string, now = new Date()) {
     const minutes = b.startsAt - a.endsAt;
     if (minutes < MIN_MINUTES || minutes > MAX_MINUTES) continue;
 
-    const endsAt = at(now, b.startsAt);
+    const endsAt = atLagosTime(now, b.startsAt);
     // A window that has already passed is not a window.
     if (endsAt <= now) continue;
 
     gaps.push({
-      startsAt: at(now, a.endsAt),
+      startsAt: atLagosTime(now, a.endsAt),
       endsAt,
       minutes,
       after: a.code,
@@ -78,8 +71,7 @@ export async function windowsFor(profileId: string, now = new Date()) {
 
   // What is actually waiting, in the order it matters: something due
   // today beats cards, which beat nothing.
-  const endOfDay = new Date(now);
-  endOfDay.setHours(23, 59, 59, 999);
+  const endOfDay = lagosEndOfDay(now);
 
   const [dueToday, cards] = await Promise.all([
     prisma.assessment.findMany({

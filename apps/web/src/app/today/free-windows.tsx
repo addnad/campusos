@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { FreeWindow } from "@/modules/intelligence/windows";
-
-const clock = (d: Date) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+import { lagosClockTime as clock } from "@/modules/academics/lagos-time.mjs";
 
 function span(minutes: number) {
   if (minutes < 60) return `${minutes} min`;

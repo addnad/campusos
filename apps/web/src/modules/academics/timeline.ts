@@ -1,21 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { EnrolmentStatus, TaskState } from "@/generated/prisma/client";
 import { groupTimelineDeadlines } from "./timeline-deadlines";
+import { atLagosTime, lagosWeekday } from "./lagos-time.mjs";
 
 export type ClassItem = { type: "class"; id: string; at: Date; endsAt: Date; code: string; title: string; venue: string | null; lecturer: string | null; colour: string; courseId: string };
 export type DueItem = { type: "due"; id: string; at: Date; code: string; title: string; kind: string; colour: string; courseId: string; state: TaskState };
 
 export type Item = ClassItem | DueItem;
-
-/// Minutes-from-midnight on a given date, as a real Date.
-function at(day: Date, minutes: number) {
-  const d = new Date(day);
-  d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
-  return d;
-}
-
-/// ISO weekday: Monday is 1, Sunday is 7. JS getDay() puts Sunday at 0.
-const isoDay = (d: Date) => d.getDay() === 0 ? 7 : d.getDay();
 
 /// Today's classes and every open deadline, on one spine in time order.
 /// If nothing is on today, the next class is included so the screen is
@@ -45,7 +36,7 @@ export async function timelineFor(userId: string, now = new Date()) {
     },
   });
 
-  const today = isoDay(now);
+  const today = lagosWeekday(now);
   const classes: ClassItem[] = [];
   const later: ClassItem[] = [];
   const due: DueItem[] = [];
@@ -60,13 +51,11 @@ export async function timelineFor(userId: string, now = new Date()) {
         venue: s.venue, lecturer: s.lecturer, colour, courseId: e.courseId,
       };
       if (s.weekday === today) {
-        classes.push({ ...base, at: at(now, s.startsAt), endsAt: at(now, s.endsAt) });
+        classes.push({ ...base, at: atLagosTime(now, s.startsAt), endsAt: atLagosTime(now, s.endsAt) });
       } else {
         // Days until this weekday comes round again.
         const ahead = (s.weekday - today + 7) % 7 || 7;
-        const day = new Date(now);
-        day.setDate(day.getDate() + ahead);
-        later.push({ ...base, at: at(day, s.startsAt), endsAt: at(day, s.endsAt) });
+        later.push({ ...base, at: atLagosTime(now, s.startsAt, ahead), endsAt: atLagosTime(now, s.endsAt, ahead) });
       }
     }
 

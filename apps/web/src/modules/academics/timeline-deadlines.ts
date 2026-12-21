@@ -1,10 +1,10 @@
 import type { TaskState } from "@/generated/prisma/client";
+import { lagosEndOfDay } from "./lagos-time.mjs";
 
 type Deadline = { at: Date; state: TaskState };
 
 export function groupTimelineDeadlines<T extends Deadline>(deadlines: readonly T[], now: Date) {
-  const endOfDay = new Date(now);
-  endOfDay.setHours(23, 59, 59, 999);
+  const endOfDay = lagosEndOfDay(now);
 
   const throughToday: T[] = [];
   const upcoming: T[] = [];
