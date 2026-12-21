@@ -28,6 +28,8 @@ const mono = localFont({
   ],
   variable: "--font-jetbrains",
   display: "swap",
+  // Dashboard elements still load it on demand; the landing page doesn't use it.
+  preload: false,
 });
 
 import { RegisterSW } from "@/components/register-sw";
