@@ -67,9 +67,15 @@ export function AddAssessment({ courseId }: { courseId: string }) {
         ))}
       </div>
       <input name="title" placeholder="What is it?" className={`${field} mt-3`} />
-      <div className="mt-2 flex gap-2">
-        <input name="date" type="date" className={field} />
-        <input name="time" type="time" defaultValue="23:59" className={field} />
+      <div className="mt-2 flex flex-wrap gap-2">
+        <label className="min-w-36 flex-1">
+          <span className="mb-1 block label text-muted">Due date</span>
+          <input name="date" type="date" required className={field} />
+        </label>
+        <label className="min-w-36 flex-1">
+          <span className="mb-1 block label text-muted">Due time (Lagos)</span>
+          <input name="time" type="time" defaultValue="23:59" className={field} />
+        </label>
       </div>
       <label className="mt-3 flex items-center gap-2 text-sm text-muted">
         <input type="checkbox" name="isPrivate" className="h-4 w-4 accent-current" />

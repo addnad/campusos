@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { parseClock } from "@/modules/academics/course";
 import { formatVenue, formatPerson, formatTitle } from "@/modules/academics/format";
+import { parseAssessmentDeadline } from "@/modules/academics/assessment-deadline.mjs";
 import { AssessmentKind, TaskState, EnrolmentStatus } from "@/generated/prisma/client";
 
 /// Only a student enrolled in the course may add to it. Everything here
@@ -54,13 +55,13 @@ export async function addAssessment(_prev: unknown, formData: FormData) {
   const title = formatTitle(String(formData.get("title") ?? ""));
   const kind = String(formData.get("kind") ?? "ASSIGNMENT") as AssessmentKind;
   const date = String(formData.get("date") ?? "");
-  const time = String(formData.get("time") ?? "23:59");
+  const time = String(formData.get("time") ?? "");
   const isPrivate = formData.get("isPrivate") === "on";
 
   if (title.length < 3) return { error: "Give it a title." };
   if (!Object.values(AssessmentKind).includes(kind)) return { error: "Pick a type." };
-  const dueAt = new Date(`${date}T${time || "23:59"}:00`);
-  if (Number.isNaN(dueAt.getTime())) return { error: "Pick a due date." };
+  const dueAt = parseAssessmentDeadline(date, time);
+  if (!dueAt) return { error: "Pick a valid due date and time." };
 
   await prisma.assessment.create({
     data: { courseId, profileId: profile.id, kind, title, dueAt, isPrivate },

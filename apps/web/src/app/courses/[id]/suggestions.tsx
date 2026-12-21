@@ -4,6 +4,7 @@ import { useTransition, useState } from "react";
 import { acceptClassSuggestion, acceptAssessmentSuggestion, dismissSuggestion } from "./actions";
 import type { ClassSuggestion, AssessmentSuggestion } from "@/modules/academics/suggestions";
 import { clock, dayName } from "@/modules/academics/format-time";
+import { formatAssessmentDeadline } from "@/modules/academics/assessment-deadline.mjs";
 
 function From({ count }: { count: number }) {
   return (
@@ -59,7 +60,7 @@ export function Suggestions({ courseId, classes, assessments, heading = true }: 
             <span className="min-w-0 flex-1">
               <span className="block font-bold text-ink">{a.title}</span>
               <span className="block text-sm text-muted">
-                {a.dueAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} &middot; {a.kind.toLowerCase()}
+                {formatAssessmentDeadline(a.dueAt)} &middot; {a.kind.toLowerCase()}
               </span>
               <From count={a.count} />
             </span>

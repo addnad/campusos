@@ -3,6 +3,8 @@ import { redirect, notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { courseFor, clock, dayName } from "@/modules/academics/course";
+import { formatAssessmentDeadline } from "@/modules/academics/assessment-deadline.mjs";
+import { lagosCalendarDaysBetween } from "@/modules/academics/lagos-time.mjs";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { AddClass, AddAssessment } from "./add-forms";
 import { Suggestions } from "./suggestions";
@@ -17,8 +19,9 @@ import { suggestionsFor } from "@/modules/academics/suggestions";
 import { Remove } from "./remove";
 
 function due(d: Date) {
-  const days = Math.ceil((d.getTime() - Date.now()) / 86400000);
-  if (days < 0) return { text: "Late", tone: "bg-alarm text-ground" };
+  const now = new Date();
+  if (d < now) return { text: "Late", tone: "bg-alarm text-ground" };
+  const days = lagosCalendarDaysBetween(now, d);
   if (days === 0) return { text: "Today", tone: "bg-ink text-ground" };
   if (days === 1) return { text: "Tomorrow", tone: "bg-sunken text-ink" };
   return { text: `In ${days} days`, tone: "bg-sunken text-ink" };
@@ -190,7 +193,7 @@ export default async function CoursePage({ params, searchParams }: { params: Pro
                   <span className="min-w-0">
                     <span className="block font-bold text-ink">{a.title}</span>
                     <span className="block text-sm text-muted">
-                      {a.dueAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })} &middot; {a.kind.toLowerCase()}
+                      {formatAssessmentDeadline(a.dueAt)} &middot; {a.kind.toLowerCase()}
                       {a.isPrivate ? " \u00b7 only you" : ""}
                     </span>
                   </span>
