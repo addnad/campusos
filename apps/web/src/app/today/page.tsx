@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { semesterFor, coursesWithTimes } from "@/modules/academics/queries";
 import { timelineFor } from "@/modules/academics/timeline";
+import { LAGOS_TIME_ZONE } from "@/modules/academics/lagos-time.mjs";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { unreadTotal } from "@/modules/collaboration/queries";
 import { TimelineRow } from "./timeline";
@@ -107,7 +108,7 @@ export default async function Today() {
         </header>
 
         <p className="mt-8 label text-muted">
-          {now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }).toUpperCase()}
+          {now.toLocaleDateString("en-GB", { timeZone: LAGOS_TIME_ZONE, weekday: "long", day: "numeric", month: "long" }).toUpperCase()}
           {" \u00b7 "}
           {profile.semester === 1 ? "First" : "Second"} Semester
         </p>

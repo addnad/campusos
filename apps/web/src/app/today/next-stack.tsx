@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Item } from "@/modules/academics/timeline";
-import { clockTime as time, relative as when } from "@/modules/academics/relative";
+import { relative as when } from "@/modules/academics/relative";
+import { lagosClockTime as time, LAGOS_TIME_ZONE, sameLagosDay } from "@/modules/academics/lagos-time.mjs";
 import { useNow } from "@/components/use-now";
 
 /// Swipeable, but it returns to the first card after 10s idle: the point
@@ -34,7 +35,7 @@ export function NextStack({ items, nowIso }: { items: Item[]; nowIso: string }) 
     <div className="mt-6">
       <div ref={scroller} onScroll={onScroll} className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]{display:none}">
         {items.map((item, i) => {
-          const isToday = item.at.toDateString() === now.toDateString();
+          const isToday = sameLagosDay(item.at, now);
           return (
             <Link key={`${item.type}-${item.id}`} href={`/courses/${item.courseId}`} className="w-full shrink-0 snap-center rounded-3xl p-6" style={{ background: `var(--color-${item.colour})` }}>
               <div className="flex items-start justify-between gap-4">
@@ -60,7 +61,7 @@ export function NextStack({ items, nowIso }: { items: Item[]; nowIso: string }) 
 
               {!isToday && (
                 <p className="mt-3 label text-ink/60">
-                  {item.at.toLocaleDateString("en-GB", { weekday: "long" })}
+                  {item.at.toLocaleDateString("en-GB", { timeZone: LAGOS_TIME_ZONE, weekday: "long" })}
                 </p>
               )}
             </Link>
