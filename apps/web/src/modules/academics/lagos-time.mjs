@@ -31,7 +31,12 @@ export function lagosEndOfDay(day) {
 
 /** @param {Date} a @param {Date} b */
 export function sameLagosDay(a, b) {
-  return dayNumber(a) === dayNumber(b);
+  return lagosCalendarDaysBetween(a, b) === 0;
+}
+
+/** @param {Date} from @param {Date} to */
+export function lagosCalendarDaysBetween(from, to) {
+  return dayNumber(to) - dayNumber(from);
 }
 
 const clock = new Intl.DateTimeFormat("en-GB", {
