@@ -19,6 +19,11 @@ export function atLagosTime(day, minutes, daysAhead = 0) {
   return new Date((dayNumber(day) + daysAhead) * DAY_MS - WAT_OFFSET_MS + minutes * MINUTE_MS);
 }
 
+/** Local YYYY-MM-DD key, independent of the host clock. @param {Date} day */
+export function lagosDateKey(day) {
+  return new Date(dayNumber(day) * DAY_MS).toISOString().slice(0, 10);
+}
+
 /** Monday is 1, Sunday is 7. @param {Date} day */
 export function lagosWeekday(day) {
   return new Date(dayNumber(day) * DAY_MS).getUTCDay() || 7;
