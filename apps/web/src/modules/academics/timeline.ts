@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { EnrolmentStatus, TaskState } from "@/generated/prisma/client";
+import { groupTimelineDeadlines } from "./timeline-deadlines";
 
 export type ClassItem = { type: "class"; id: string; at: Date; endsAt: Date; code: string; title: string; venue: string | null; lecturer: string | null; colour: string; courseId: string };
 export type DueItem = { type: "due"; id: string; at: Date; code: string; title: string; kind: string; colour: string; courseId: string; state: TaskState };
@@ -84,20 +85,19 @@ export async function timelineFor(userId: string, now = new Date()) {
   later.sort(byTime);
   due.sort(byTime);
 
-  const endOfDay = new Date(now); endOfDay.setHours(23, 59, 59, 999);
-  const dueToday = due.filter((d) => d.at <= endOfDay && d.state !== TaskState.DONE);
+  const { throughToday, upcoming, dueToday, overdue } = groupTimelineDeadlines(due, now);
   const remaining = classes.filter((c) => c.endsAt > now);
 
-  // Today's spine: classes and anything due today, interleaved.
-  const spine = [...classes, ...dueToday].sort(byTime);
+  // Keep classes, overdue deadlines, and today's remaining deadlines on the spine.
+  const spine = [...classes, ...throughToday].sort(byTime);
 
   return {
     spine,
     // Shown when nothing is left today, so the screen is never blank.
     next: remaining[0] ?? later[0] ?? null,
-    upcoming: due.filter((d) => d.at > endOfDay && d.state !== TaskState.DONE),
+    upcoming,
     classesLeft: remaining.length,
-    dueToday: dueToday.length,
-    overdue: due.filter((d) => d.at < now && d.state === TaskState.PENDING).length,
+    dueToday,
+    overdue,
   };
 }
