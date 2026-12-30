@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: 7 August 2026**
+**Last updated: 30 December 2026**
 
 CampusOS is based in Lagos, Nigeria. This policy explains what CampusOS collects, why, and who else
 sees it. It describes what the app actually does, not what it might do

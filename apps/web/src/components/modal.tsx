@@ -23,7 +23,7 @@ export function Modal({ children, label }: { children: React.ReactNode; label: s
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-6"
       onClick={() => router.back()}
     >
       <div

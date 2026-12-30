@@ -30,6 +30,12 @@ export default async function LogIn() {
           </button>
         </form>
 
+        <p className="mt-4 text-sm text-muted">
+          By continuing you agree to our{" "}
+          <Link href="/terms" className="font-bold text-ink underline underline-offset-4">Terms</Link> and{" "}
+          <Link href="/privacy" className="font-bold text-ink underline underline-offset-4">Privacy Policy</Link>.
+        </p>
+
         <p className="mt-8 text-sm text-muted">
           New here? <Link href="/signup" className="font-bold text-ink underline underline-offset-4">Create an account</Link>
         </p>
