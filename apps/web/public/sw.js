@@ -2,7 +2,7 @@
 // prefetched pages they may never open, and stale academic data is worse
 // than none — a cached timetable showing a class that moved is a student
 // in the wrong room.
-const SHELL = "campusos-shell-v1";
+const SHELL = "campusos-shell-v2";
 const SHELL_FILES = ["/offline", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -20,10 +20,19 @@ self.addEventListener("activate", (e) => {
 });
 
 // Network first, and only fall back to the offline page for navigations.
-// Nothing academic is served from cache.
+// Nothing academic is served from cache. One retry before giving up: a
+// phone switching between wifi and mobile data drops the request in
+// flight even though it is online, and that should not read as "No
+// connection".
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || e.request.mode !== "navigate") return;
-  e.respondWith(fetch(e.request).catch(() => caches.match("/offline")));
+  e.respondWith(
+    fetch(e.request)
+      .catch(() => wait(800).then(() => fetch(e.request)))
+      .catch(() => caches.match("/offline")),
+  );
 });
 
 self.addEventListener("push", (e) => {

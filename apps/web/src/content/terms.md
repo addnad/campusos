@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Last updated: 7 August 2026**
+**Last updated: 30 December 2026**
 
 CampusOS is based in Lagos, Nigeria. By using CampusOS you agree to these terms.
 

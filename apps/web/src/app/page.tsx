@@ -9,7 +9,7 @@ export default function Landing() {
       <div className="mx-auto max-w-5xl px-6 py-8 sm:px-10">
         <header className="flex items-center justify-between">
           <Wordmark size="small" />
-          <Link href="/login" className="text-sm font-bold text-ink underline underline-offset-4 hover:opacity-70">Already a student here? Log in</Link>
+          <Link href="/login" className="py-2 text-sm font-bold text-ink underline underline-offset-4 hover:opacity-70"><span className="hidden sm:inline">Already a student here? </span>Log in</Link>
         </header>
 
         <section className="mt-16 sm:mt-24">
