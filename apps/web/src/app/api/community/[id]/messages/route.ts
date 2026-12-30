@@ -73,7 +73,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       reactions: { select: { emoji: true, profileId: true } },
       mentions: { where: { profileId: profile.id }, select: { id: true } },
       replyTo: {
-        select: { id: true, body: true, author: { select: { user: { select: { handle: true } } } } },
+        select: { id: true, body: true, deletedAt: true, author: { select: { user: { select: { handle: true } } } } },
       },
     },
   });
@@ -121,7 +121,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       handle: m.author.user.handle,
       reactions: m.reactions,
       replyTo: m.replyTo
-        ? { id: m.replyTo.id, body: m.replyTo.body, handle: m.replyTo.author.user.handle }
+        ? {
+            id: m.replyTo.id,
+            // Deleting a message has to delete it from the quote too.
+            body: m.replyTo.deletedAt ? "" : m.replyTo.body,
+            deleted: Boolean(m.replyTo.deletedAt),
+            handle: m.replyTo.author.user.handle,
+          }
         : null,
     })),
   });

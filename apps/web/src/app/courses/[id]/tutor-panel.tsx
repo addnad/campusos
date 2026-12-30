@@ -163,6 +163,7 @@ export function TutorPanel({ courseId, code, turns: initial, left: startLeft, li
         <textarea
           ref={box}
           rows={1}
+          maxLength={2000}
           value={question}
           onChange={(e) => {
             setQuestion(e.target.value);

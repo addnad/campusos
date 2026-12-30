@@ -1,11 +1,18 @@
 import { prisma } from "@/lib/prisma";
+import { atLagosTime, lagosDateKey } from "@/modules/academics/lagos-time.mjs";
 
 const FREE_DAILY = 3;
 
 /// The student's own day, not UTC: "five a day" should end at their
 /// midnight.
 export function today() {
-  return new Date().toLocaleDateString("en-CA");
+  // The server runs on UTC, so its own date turns over at 1am in Lagos.
+  return lagosDateKey(new Date());
+}
+
+/// Lagos midnight at the start of today.
+export function startOfToday() {
+  return atLagosTime(new Date(), 0);
 }
 
 export async function allowanceFor(profileId: string, userId: string) {

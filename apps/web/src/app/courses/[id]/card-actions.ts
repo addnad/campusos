@@ -100,10 +100,13 @@ export async function generateCards(noteId: string, courseId: string) {
 
   if (cards.length === 0) return { error: "No usable cards came back." };
 
+  // One timestamp for the whole deck: the daily allowance counts decks by
+  // grouping on it.
+  const createdAt = new Date();
   await prisma.flashcard.createMany({
     data: cards.map((c) => ({
       courseId, profileId: ctx.profile.id, noteId: note.id,
-      front: c.front, back: c.back,
+      front: c.front, back: c.back, createdAt,
     })),
   });
 
