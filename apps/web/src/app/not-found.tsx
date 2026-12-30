@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/ui/wordmark";
-import { auth } from "@/auth";
 
 // Also what a student sees when a course or room link points at
 // something that is gone, so it says that plainly and gives a way back.
-export default async function NotFound() {
-  // Signed-in students go back to their day, not the sign-up pitch. A
-  // slow session lookup should not turn a 404 into an error page.
-  const session = await auth().catch(() => null);
-  const home = session?.user ? "/today" : "/";
-
+//
+// No session check here: anything request-specific in the root 404 makes
+// every page in the app render per request, the landing page included.
+// Today sends signed-out visitors to sign up, so one link serves both.
+export default function NotFound() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-ground px-6">
       <div className="w-full max-w-md">
@@ -24,8 +22,8 @@ export default async function NotFound() {
           again from the top.
         </p>
 
-        <Link href={home} className="mt-8 inline-flex rounded-full bg-ink px-8 py-4 text-lg font-bold text-ground hover:opacity-80">
-          Go to CampusOS
+        <Link href="/today" className="mt-8 inline-flex rounded-full bg-ink px-8 py-4 text-lg font-bold text-ground hover:opacity-80">
+          Back to CampusOS
         </Link>
       </div>
     </main>
