@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { EnrolmentStatus, TaskState } from "@/generated/prisma/client";
 import { notify } from "@/modules/notifications/push";
 import { classReminderWindows, deadlineReminderWindow } from "@/modules/notifications/reminder-timing.mjs";
 
@@ -27,17 +28,31 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  /// Only what is on the student's Today: their current profile, a course
+  /// they are still taking. Timetables and deadlines outlive a dropped
+  /// course or a finished semester, and those should go quiet.
+  const current = {
+    select: {
+      userId: true,
+      isActive: true,
+      enrolments: { where: { status: EnrolmentStatus.ACTIVE }, select: { courseId: true } },
+    },
+  } as const;
+  const takingIt = (p: { isActive: boolean; enrolments: { courseId: string }[] }, courseId: string) =>
+    p.isActive && p.enrolments.some((e) => e.courseId === courseId);
+
   let sentClasses = 0;
   for (const window of classReminderWindows(now)) {
     const sessions = await prisma.classSession.findMany({
       where: { weekday: window.weekday, startsAt: window.startsAt },
       include: {
         course: { select: { displayCode: true, id: true } },
-        profile: { select: { userId: true } },
+        profile: current,
       },
     });
 
     for (const s of sessions) {
+      if (!takingIt(s.profile, s.courseId)) continue;
       if (!(await claim(s.profile.userId, `class:${s.id}`, window.day))) continue;
       sentClasses += 1;
       const mins = window.minutesUntil(s.startsAt);
@@ -60,11 +75,16 @@ export async function GET(req: NextRequest) {
       where: { dueAt: deadlineWindow.dueAt },
       include: {
         course: { select: { displayCode: true, id: true } },
-        profile: { select: { userId: true } },
+        profile: current,
+        tasks: { select: { profileId: true, state: true } },
       },
     });
 
     for (const a of due) {
+      if (!takingIt(a.profile, a.courseId)) continue;
+      // Done or dismissed: nothing to remind them about.
+      const mine = a.tasks.find((t) => t.profileId === a.profileId);
+      if (mine && mine.state !== TaskState.PENDING) continue;
       if (!(await claim(a.profile.userId, `due:${a.id}`, deadlineWindow.day))) continue;
       await notify(a.profile.userId, "deadlines", {
         title: `${a.course.displayCode} due today`,

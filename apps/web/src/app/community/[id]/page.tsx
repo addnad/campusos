@@ -59,7 +59,7 @@ export default async function Room({ params }: { params: Promise<{ id: string }>
             handle: m.author.user.handle,
             reactions: m.reactions,
             replyTo: m.replyTo
-              ? { id: m.replyTo.id, body: m.replyTo.body, handle: m.replyTo.author.user.handle }
+              ? { id: m.replyTo.id, body: m.replyTo.deletedAt ? "" : m.replyTo.body, handle: m.replyTo.author.user.handle }
               : null,
           }))}
         />

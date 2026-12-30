@@ -33,6 +33,11 @@ export async function saveNote(_prev: unknown, formData: FormData) {
   const filePath = String(formData.get("filePath") ?? "") || null;
 
   if (title.length < 2) return { error: "Give it a title." };
+  // Only a file uploaded to this course's notes. The extractor reads
+  // whatever path a note points at.
+  if (filePath && !filePath.startsWith(`rooms/notes/${courseId}/`)) {
+    return { error: "That file did not upload properly. Try again." };
+  }
   if (!body && !filePath && !id) return { error: "Write something or attach a file." };
 
   const data = {

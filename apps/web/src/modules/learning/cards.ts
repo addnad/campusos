@@ -1,19 +1,23 @@
 import { prisma } from "@/lib/prisma";
-import { today } from "./tutor";
+import { startOfToday } from "./tutor";
 
 const FREE_DECKS = 2;
 
 export async function cardAllowanceFor(profileId: string, userId: string) {
-  const [user, made] = await Promise.all([
+  const [user, decks] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { cardDailyLimit: true } }),
-    prisma.flashcard.count({
+    // A deck is written in one createMany, so its cards share a createdAt.
+    // Counting rows counted cards: one deck of 8 used up the whole day.
+    prisma.flashcard.groupBy({
+      by: ["noteId", "createdAt"],
       where: {
         profileId,
         noteId: { not: null },
-        createdAt: { gte: new Date(`${today()}T00:00:00`) },
+        createdAt: { gte: startOfToday() },
       },
     }),
   ]);
+  const made = decks.length;
   // Counted in decks, not cards: one generation is one deck.
   const limit = user?.cardDailyLimit ?? FREE_DECKS;
   return { limit, madeToday: made };

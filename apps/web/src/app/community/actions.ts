@@ -92,6 +92,14 @@ async function membership(communityId: string) {
   return { profileId: profile.id, member };
 }
 
+async function inRoom(communityId: string, messageId: string) {
+  const m = await prisma.message.findFirst({
+    where: { id: messageId, communityId },
+    select: { id: true },
+  });
+  return Boolean(m);
+}
+
 export async function postMessage(communityId: string, formData: FormData) {
   const ctx = await membership(communityId);
   if (!ctx) return { error: "You are not in this room." };
@@ -102,6 +110,11 @@ export async function postMessage(communityId: string, formData: FormData) {
 
   const body = String(formData.get("body") ?? "").trim();
   const filePath = String(formData.get("filePath") ?? "") || null;
+  // Only a file uploaded to this room. Any other path would be signed and
+  // handed to the room as if it belonged here.
+  if (filePath && !filePath.startsWith(`rooms/${communityId}/`)) {
+    return { error: "That file did not upload properly. Try again." };
+  }
   // A message can be a file with no words.
   if (body.length === 0 && !filePath) return { error: "Say something." };
   if (body.length > MAX_LENGTH) return { error: "That is too long." };
@@ -112,6 +125,10 @@ export async function postMessage(communityId: string, formData: FormData) {
   if (recent >= MAX_PER_MINUTE) return { error: "Slow down a moment." };
 
   const replyToId = String(formData.get("replyToId") ?? "") || null;
+  // A reply quotes its parent, so the parent has to be in this room.
+  if (replyToId && !(await inRoom(communityId, replyToId))) {
+    return { error: "That message is not in this room." };
+  }
   const handles = parseHandles(body);
 
   const created = await prisma.message.create({
@@ -181,6 +198,7 @@ export async function postMessage(communityId: string, formData: FormData) {
 export async function reportMessage(communityId: string, messageId: string, reason: string, note?: string) {
   const ctx = await membership(communityId);
   if (!ctx) return { error: "You are not in this room." };
+  if (!(await inRoom(communityId, messageId))) return { error: "That message is not in this room." };
 
   await prisma.report.upsert({
     where: { messageId_reporterId: { messageId, reporterId: ctx.profileId } },
@@ -210,6 +228,7 @@ export async function deleteOwnMessage(communityId: string, messageId: string) {
 export async function toggleReaction(communityId: string, messageId: string, emoji: string) {
   const ctx = await membership(communityId);
   if (!ctx) return { error: "You are not in this room." };
+  if (!(await inRoom(communityId, messageId))) return { error: "That message is not in this room." };
 
   const existing = await prisma.reaction.findUnique({
     where: { messageId_profileId_emoji: { messageId, profileId: ctx.profileId, emoji } },

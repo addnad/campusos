@@ -92,7 +92,7 @@ function Row({ m, me, myHandle, onHold, onReact, onSwipeReply, onOpenImage }: { 
         {m.replyTo && (
           <div className={`mb-2 border-l-2 pl-2 text-sm ${mine ? "border-ground/40 text-ground/70" : "border-ink/25 text-muted"}`}>
             <span className="block font-bold">@{m.replyTo.handle ?? "student"}</span>
-            <span className="line-clamp-2">{m.replyTo.body}</span>
+            <span className="line-clamp-2">{m.replyTo.body || <em>Message deleted</em>}</span>
           </div>
         )}
         {m.file?.url && (
